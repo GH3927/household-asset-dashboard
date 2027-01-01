@@ -85,7 +85,7 @@ household-asset-dashboard/
 ├─ banksalad/<person>/   BankSalad Excel files, one folder per person (not committed)
 ├─ docs/                 Images used in the guide
 ├─ src/                  Dashboard source
-├─ tools/                Python build and file collection scripts
+├─ tools/                Python build script
 └─ 내 자산 대시보드.html   Generated dashboard (not committed)
 ```
 
@@ -121,9 +121,6 @@ within two minutes. When several person folders hold Excel files, transfers
 between those people are left out of every view.
 Turn on **이체로 기록된 돈을 모두 빼고 보기** to leave out every transfer,
 including those to and from other people.
-
-To gather files downloaded directly from banks, run `python tools/collect.py`.
-You sign in yourself; the script only copies the downloaded files.
 
 ## Development
 
