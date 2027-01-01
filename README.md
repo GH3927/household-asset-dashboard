@@ -57,6 +57,13 @@ or 투자 (investment). The dashboard also asks when it finds a likely new one.
 
 Choices are saved in `banksalad/account-types.json` (not committed).
 
+## Net worth chart
+
+The top chart shows net worth and each asset type. Every month is recorded once
+the dashboard has data for it. Earlier months are estimates, drawn as dashed
+lines: accounts are rolled back through their transactions, and investments
+subtract later deposits without knowing past market prices.
+
 ## Home and mortgage
 
 Click **집 등록** in the accounts section to enter a home price and link its
