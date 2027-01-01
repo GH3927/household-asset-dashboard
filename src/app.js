@@ -445,7 +445,10 @@ async function tilde(d,all){const L=all.filter(f=>f.name.includes('~'));if(!L.le
    try{f._h.remove?await f._h.remove():await f._dir.removeEntry(f.name);n++}catch(e){bad++}}catch(e){bad++}}
  if(!S.sample)save();return[n&&`파일 이름 ${n}개의 ~ 를 _ 로 바꿨습니다`,bad&&`${bad}개는 바꾸지 못해 원래 파일을 그대로 두었습니다`].filter(Boolean).join('. ')}
 // re: 폴더 다시 고르기. 새 폴더를 고를 때까지 기억한 폴더를 지우지 않는다
-async function sync(re){if(LTD)return toast('이 미리보기 창에서는 폴더를 열 수 없습니다. ‘내 자산 대시보드.html’을 Chrome이나 Edge에서 열어 주세요');if(!window.showDirectoryPicker)return pick('batch',ACC);let d;if(re!==true)try{d=await idb('readonly',o=>o.get('d'))}catch(e){}
+// 버튼을 연달아 눌러도 한 번만 돈다. 창을 닫으면 다시 누를 수 있다
+let busy=false;dlg.addEventListener('close',()=>busy=false);
+async function sync(re){if(busy)return;busy=true;try{return await sync1(re)}finally{busy=false}}
+async function sync1(re){if(LTD)return toast('이 미리보기 창에서는 폴더를 열 수 없습니다. ‘내 자산 대시보드.html’을 Chrome이나 Edge에서 열어 주세요');if(!window.showDirectoryPicker)return pick('batch',ACC);let d;if(re!==true)try{d=await idb('readonly',o=>o.get('d'))}catch(e){}
  try{if(d&&await d.queryPermission(RW)!='granted'&&await d.requestPermission(RW)!='granted'&&await d.queryPermission({mode:'read'})!='granted')return;if(d)try{for await(const _ of d.keys())break}catch(e){d=null}
  if(!d){d=await showDirectoryPicker({id:'asset',mode:'readwrite'});try{await idb('readwrite',o=>o.put(d,'d'))}catch(e){}}
  const nm=x=>x.name.normalize('NFC'),base=await baseOf(d),all=[],ppl=[];home=d;
