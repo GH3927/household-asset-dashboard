@@ -1,0 +1,2 @@
+# Python 3.11 or newer. Only the standard library is used, so there is nothing
+# to install yet. Add any future package here.

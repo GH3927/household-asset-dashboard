@@ -6,13 +6,43 @@ more people. Python builds it into a single HTML file. All data stays on your co
 
 ## Setup
 
-Requires Windows, Chrome or Edge, and a conda environment named `py311`.
-No extra Python packages are needed.
+Requires Windows, Chrome or Edge, and Python 3.11 or newer. Conda is not required.
+
+1. Install Python from [python.org](https://www.python.org/downloads/windows/).
+   If the installer offers **Add python.exe to PATH**, check it.
+2. Open a new PowerShell window and check the version:
+
+   ```powershell
+   python --version
+   ```
+
+   If the Microsoft Store opens or the command is not found, install Python
+   again with the PATH option checked.
+3. Get this project: click **Code ▸ Download ZIP** on GitHub and extract it, or
+   use `git clone`. Open PowerShell in the project folder, the one that contains
+   `README.md`.
+4. Install the packages. The project only uses Python's standard library, so
+   `requirements.txt` is empty for now and this step installs nothing:
+
+   ```powershell
+   python -m pip install -r requirements.txt
+   ```
+
+5. Build the dashboard and open it:
+
+   ```powershell
+   python tools/build.py --open
+   ```
+
+If you prefer conda, create an environment once, then do steps 3 to 5 in it:
 
 ```powershell
+conda create -n py311 python=3.11
 conda activate py311
-python tools/build.py --open
 ```
+
+Then create a folder `banksalad/<person>/` in the project folder and put the
+BankSalad Excel file there. See [Monthly use](#monthly-use).
 
 Open the generated HTML in Chrome or Edge. Preview panes inside other apps, such
 as the Claude desktop app, cannot open folders or load saved data.
@@ -138,7 +168,8 @@ household-asset-dashboard/
 ├─ banksalad/<person>/   Excel files and dashboard-data.json, one folder per person (not committed)
 ├─ docs/                 Images used in the guide
 ├─ src/                  Dashboard source
-├─ tools/                Python build script
+├─ tools/                Python scripts: build the HTML, fetch prices
+├─ requirements.txt      Python packages (none needed yet)
 └─ 내 자산 대시보드.html   Generated dashboard (not committed)
 ```
 
@@ -181,7 +212,6 @@ including those to and from other people.
 ## Development
 
 Edit `src/`, then run `python tools/build.py`. Do not edit the generated HTML.
-Project rules are in [CLAUDE.md](CLAUDE.md).
 
 ## Third-party code
 
