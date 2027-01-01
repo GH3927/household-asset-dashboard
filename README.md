@@ -92,7 +92,8 @@ By default every deposit counts as income and every withdrawal as spending,
 except transfers between one person's own accounts, money moved to or from
 savings and investments, and card bills that duplicate card purchases. Own
 transfers are pairs of the same amount leaving one account and reaching another
-within two minutes.
+within two minutes. Transfers between people in the dashboard are left out of
+the combined view only; each person's own view keeps them.
 Turn on **이체로 기록된 돈을 모두 빼고 보기** to leave out every transfer,
 including those to and from other people.
 
