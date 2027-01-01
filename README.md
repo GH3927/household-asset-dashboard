@@ -74,6 +74,23 @@ what is registered and to enter the amount, day and period. The
 same amount is added to income and to investment or savings, so the money left
 over does not change. Nothing is added once the real deposit shows up in the file.
 
+## Market prices
+
+BankSalad files only hold the value on the day of export. To use current prices:
+
+```powershell
+python tools/prices.py --watch
+```
+
+It looks up each investment, saves the prices in `banksalad/<person>/prices.json`
+and repeats every 60 seconds until you press Ctrl+C. Leave out `--watch` to fetch
+once. An open dashboard picks up new prices within about 30 seconds.
+
+- Only product names and ticker codes are sent, to Naver Finance and Yahoo Finance.
+  These are unofficial sources: prices can be late or wrong, or stop working.
+- Products not found by name, and unlisted ones, keep the value from the file. For a listed
+  product, enter its code under **수정** in the accounts section.
+
 ## Net worth chart
 
 The top chart shows net worth and each asset type. Every month is recorded once
