@@ -48,7 +48,7 @@ or 투자 (investment). The dashboard also asks when it finds a likely new one.
 
 - Money moved into a savings or investment account is not spending, and money
   taken out is not income.
-- Transfers are matched by person, amount and date (within one day).
+- Transfers are matched by person, amount and time, then by date (within one day).
 - Accounts without transactions in the file, such as brokerages, are matched by
   the transfer name.
 
@@ -89,9 +89,12 @@ Folder names under `banksalad/` are shown as people's names in the dashboard.
 4. Click **백업 저장** to keep a backup. The data is stored only in the browser.
 
 By default every deposit counts as income and every withdrawal as spending,
-except card bills that duplicate card purchases.
-Turn on **내 계좌끼리 옮긴 돈과 카드대금 빼고 보기** to leave out transfers and
-card bill payments.
+except transfers between one person's own accounts, money moved to or from
+savings and investments, and card bills that duplicate card purchases. Own
+transfers are pairs of the same amount leaving one account and reaching another
+within two minutes.
+Turn on **이체로 기록된 돈을 모두 빼고 보기** to leave out every transfer,
+including those to and from other people.
 
 To gather files downloaded directly from banks, run `python tools/collect.py`.
 You sign in yourself; the script only copies the downloaded files.
