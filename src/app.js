@@ -48,6 +48,8 @@ function norm(o){const b=blank();if(!o||!Array.isArray(o.items)||!Array.isArray(
  if(!o.ex3)b.tx.forEach(t=>{if(t.cat==TR&&t.amt>0&&PAY.test(t.memo)&&!b.rules[t.memo])t.cat=IN});b.ex3=true;
  b.files=(o.files||[]).map(String);b.hasCard=!!o.hasCard;b.skip=!!o.skip;const p=o.plan||{};b.plan={m:p.m==null?null:num(p.m),r:num(p.r??4),y:Math.min(50,Math.max(1,num(p.y??10)))};return b}
 // 저장된 데이터를 읽지 못하면 덮어쓰기 전에 사본을 남기고 알린다
+// 앱 안의 미리보기 창: 폴더를 열 수 없고 저장도 남지 않는다
+const LTD=location.origin=='null'&&location.protocol!='file:';
 let broken=false;{let j=null;try{j=localStorage.getItem(KEY);S=j?norm(JSON.parse(j)):demo()}catch(e){S=demo();if(j){broken=true;console.error(e);try{localStorage.setItem(KEY+'-unread',j)}catch(x){}}}}
 let who='all';const SH=()=>S.show?.length?S.show:S.owners,inW=x=>who=='all'?!x.own||SH().includes(x.own):x.own==who,fixW=()=>{const o=SH();if(o.length==1)who=o[0];else if(!o.includes(who))who='all'},I=()=>S.items.filter(inW),T=()=>S.tx.filter(inW),GL=()=>S.goals.filter(inW),B=()=>who=='all'?S.budgets:S.pb[who]??={},SN=()=>{if(who!='all')return S.psn[who]??={};if(!S.owners.length)return S.snaps;const P=SH().filter(o=>S.items.some(x=>x.own==o)),o={};for(const m of Object.keys(S.psn[P[0]]||{}))if(P.every(p=>S.psn[p]?.[m]!=null))o[m]=P.reduce((t,p)=>t+S.psn[p][m],0);return o},as=(o,f)=>{const w=who;who=o;try{return f()}finally{who=w}};
 let prev=null,month=null,lim=30;
@@ -338,7 +340,7 @@ async function tilde(d,all){const L=all.filter(f=>f.name.includes('~'));if(!L.le
    try{f._h.remove?await f._h.remove():await f._dir.removeEntry(f.name);n++}catch(e){bad++}}catch(e){bad++}}
  if(!S.sample)save();return[n&&`파일 이름 ${n}개의 ~ 를 _ 로 바꿨습니다`,bad&&`${bad}개는 바꾸지 못해 원래 파일을 그대로 두었습니다`].filter(Boolean).join('. ')}
 // re: 폴더 다시 고르기. 새 폴더를 고를 때까지 기억한 폴더를 지우지 않는다
-async function sync(re){if(!window.showDirectoryPicker)return pick('batch',ACC);let d;if(re!==true)try{d=await idb('readonly',o=>o.get('d'))}catch(e){}
+async function sync(re){if(LTD)return toast('이 미리보기 창에서는 폴더를 열 수 없습니다. ‘내 자산 대시보드.html’을 Chrome이나 Edge에서 열어 주세요');if(!window.showDirectoryPicker)return pick('batch',ACC);let d;if(re!==true)try{d=await idb('readonly',o=>o.get('d'))}catch(e){}
  try{if(d&&await d.queryPermission({mode:'read'})!='granted'&&await d.requestPermission({mode:'read'})!='granted')return;if(d)try{for await(const _ of d.keys())break}catch(e){d=null}
  if(!d){d=await showDirectoryPicker({id:'asset',mode:'read'});try{await idb('readwrite',o=>o.put(d,'d'))}catch(e){}}
  const nm=x=>x.name.normalize('NFC'),base=await baseOf(d),all=[],ppl=[];home=d;
@@ -368,5 +370,5 @@ document.addEventListener('change',e=>{const d=e.target.dataset;if(d.off){const 
 $('skip').onchange=e=>edit(()=>S.skip=e.target.checked);$('per').onchange=e=>{per=e.target.value;monthly();bars()};$('mt').onclick=e=>{const t=e.target.closest('tr[data-m]');if(t)go(t.dataset.m)};
 $('month').onchange=e=>{month=e.target.value;lim=30;draw()};$('q').oninput=txs;
 for(const[k,p]of[['pM','m'],['pR','r'],['pY','y']])$(k).oninput=e=>{if(e.target.value==='')return;let v=num(e.target.value);if(p=='y')v=Math.max(1,Math.min(50,Math.round(v)));if(p=='r')v=Math.max(-20,Math.min(30,v));if(p=='m')v=Math.max(0,v);S.plan[p]=v;save();project()};
-draw();if(broken)toast('저장된 데이터를 읽지 못해 예시를 보여 줍니다. 읽지 못한 데이터는 지우지 않고 따로 보관했습니다');let rw=innerWidth;const ro=new ResizeObserver(()=>{if(rw!=innerWidth){rw=innerWidth;charts()}});ro.observe(document.body);
+draw();$('ltd').style.display=LTD?'':'none';if(broken)toast('저장된 데이터를 읽지 못해 예시를 보여 줍니다. 읽지 못한 데이터는 지우지 않고 따로 보관했습니다');let rw=innerWidth;const ro=new ResizeObserver(()=>{if(rw!=innerWidth){rw=innerWidth;charts()}});ro.observe(document.body);
 }

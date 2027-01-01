@@ -14,6 +14,9 @@ conda activate py311
 python tools/build.py --open
 ```
 
+Open the generated HTML in Chrome or Edge. Preview panes inside other apps, such
+as the Claude desktop app, cannot open folders or load saved data.
+
 ## Default exclusions
 
 The first time a person's file is loaded, the dashboard asks which assets and
