@@ -69,7 +69,8 @@ or 투자 (investment). The dashboard also asks when it finds a likely new one.
 ## Regular deposits missing from the file
 
 Some deposits, such as an employer's pension contribution, never appear in the
-BankSalad file. Click **정기 입금 등록** to enter the amount, day and period. The
+BankSalad file. Click **정기 입금 목록·등록** to see
+what is registered and to enter the amount, day and period. The
 same amount is added to income and to investment or savings, so the money left
 over does not change. Nothing is added once the real deposit shows up in the file.
 
