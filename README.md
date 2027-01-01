@@ -54,6 +54,20 @@ or 투자 (investment). The dashboard also asks when it finds a likely new one.
 
 Choices are saved in `banksalad/account-types.json` (not committed).
 
+## Home and mortgage
+
+Click **집 등록** in the accounts section to enter a home price and link its
+mortgage. One home per person; add others as ordinary assets.
+
+- The home and its mortgage are always counted in net worth together or left out
+  together. Net worth is shown both with and without the home, and the trend
+  line leaves the home out.
+- Mortgage payments stay in spending, shown as their own category.
+- Payments for buying the home are left out of spending only if you pick them.
+  They are still subtracted from the money left over.
+
+Entries are saved in `banksalad/homes.json` (not committed).
+
 ## Folder layout
 
 ```text
