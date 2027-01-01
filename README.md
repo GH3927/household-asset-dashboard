@@ -2,7 +2,7 @@
 
 A private, offline dashboard that reads BankSalad Excel exports and shows net
 worth, monthly income and spending, savings goals and investments for one or
-more people. Python builds it into a single HTML file. All data stays in the browser.
+more people. Python builds it into a single HTML file. All data stays on your computer.
 
 ## Setup
 
@@ -17,21 +17,33 @@ python tools/build.py --open
 Open the generated HTML in Chrome or Edge. Preview panes inside other apps, such
 as the Claude desktop app, cannot open folders or load saved data.
 
+## Where your changes are saved
+
+Everything you change in the dashboard is written to
+`banksalad/<person>/dashboard-data.json` a moment later: exclusions, card bills,
+account types, loans, homes, categories, deleted or added transactions and
+assets, budgets, goals and net worth history. These files are never committed.
+
+- The file always goes in that person's own folder, whether you open
+  `banksalad` or the person's folder directly.
+- Open the same folder on another computer, click **받은 파일 반영하기**, and the
+  changes come back. Changes made in two places are merged item by item.
+- Shared settings (overall budget, target mix, shared goals, categories) are
+  kept in every open person's file.
+- The browser asks once for permission to edit the folder. Without it, changes
+  stay in the browser and **폴더에 기록하기** appears.
+- Deleted transactions stay deleted when a later Excel file contains them. Use
+  **삭제한 거래 보기** to restore one.
+
+Older record files directly under `banksalad/` are moved automatically.
+
 ## Default exclusions
 
 The first time a person's file is loaded, the dashboard asks which assets and
-loans to count in net worth. Unchecked items are remembered per person in
-`banksalad/default-exclusions.json`, which is never committed:
-
-```json
-{
-  "Person A": ["Example Bank Credit Line"],
-  "Person B": []
-}
-```
+loans to count in net worth. Unchecked items are remembered per person.
 
 To change the choice later, click **기본 제외 항목** in the accounts section.
-Saving there updates the file; the browser may ask for permission to edit the folder.
+
 
 ## Card bills
 
@@ -40,8 +52,7 @@ dashboard finds bill payments in any account by name and asks once per card
 company whether its purchases are in the file. If so, the bill is left out of
 spending. Unanswered bills stay in spending and are marked for review.
 
-Answers are saved in `banksalad/card-bills.json` (not committed). To change
-them, click **카드대금 설정 바꾸기** in the monthly section.
+To change the answers, click **카드대금 설정 바꾸기** in the monthly section.
 
 ## Savings and investment accounts
 
@@ -54,8 +65,6 @@ or 투자 (investment). The dashboard also asks when it finds a likely new one.
 - Transfers are matched by person, amount and time, then by date (within one day).
 - Accounts without transactions in the file, such as brokerages, are matched by
   the transfer name.
-
-Choices are saved in `banksalad/account-types.json` (not committed).
 
 ## Net worth chart
 
@@ -75,8 +84,6 @@ mortgage. One home per person; add others as ordinary assets.
 - Payments for buying the home are left out of spending only if you pick them.
   They are still subtracted from the money left over.
 
-Entries are saved in `banksalad/homes.json` (not committed).
-
 ## Loan repayment
 
 Each loan in the accounts section has a **상환 거래 연결** button. Pick the
@@ -93,7 +100,7 @@ transactions that repay the loan; later ones with the same name are linked too.
 
 ```text
 household-asset-dashboard/
-├─ banksalad/<person>/   BankSalad Excel files, one folder per person (not committed)
+├─ banksalad/<person>/   Excel files and dashboard-data.json, one folder per person (not committed)
 ├─ docs/                 Images used in the guide
 ├─ src/                  Dashboard source
 ├─ tools/                Python build script
@@ -124,7 +131,7 @@ rename a folder once it is in use.
 2. Save it to `banksalad/<person>/`.
 3. Open the dashboard and click **받은 파일 반영하기**. The first time, or after
    moving the folder, choose the `banksalad` folder with **폴더 다시 고르기**.
-4. Click **백업 저장** to keep a backup. The data is stored only in the browser.
+4. Click **백업 저장** to keep an extra backup.
 
 By default every deposit counts as income and every withdrawal as spending,
 except cancelled payments (the same card, name and amount charged and refunded
