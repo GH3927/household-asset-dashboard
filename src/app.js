@@ -216,7 +216,7 @@ async function tilde(d,all){const L=all.filter(f=>f.name.includes('~'));if(!L.le
 async function sync(){if(!window.showDirectoryPicker)return pick('batch',ACC);let d;try{d=await idb('readonly',o=>o.get('d'))}catch(e){}
  try{if(d&&await d.queryPermission({mode:'read'})!='granted'&&await d.requestPermission({mode:'read'})!='granted')return;if(d)try{for await(const _ of d.keys())break}catch(e){d=null}
  if(!d){d=await showDirectoryPicker({id:'asset',mode:'read'});try{await idb('readwrite',o=>o.put(d,'d'))}catch(e){}}
- const nm=x=>x.name.normalize('NFC'),sub=async n=>{try{return await d.getDirectoryHandle(n)}catch(e){return null}},base=await sub('뱅크샐러드')||d,all=[],ppl=[];
+ const nm=x=>x.name.normalize('NFC'),sub=async n=>{try{return await d.getDirectoryHandle(n)}catch(e){return null}},base=await sub('banksalad')||await sub('뱅크샐러드')||d,all=[],ppl=[];
  const scan=async(dir,own,deep)=>{let n=0;for await(const h of dir.values()){if(h.kind=='file'){if(h.name.startsWith('~$'))continue;const f=await h.getFile();if(await isTable(f)){f._own=own;f._h=h;f._dir=dir;all.push(f);n++}}else if(deep)n+=await scan(h,own,false)}return n};
  // 엑셀이 바로 들어 있으면 한 사람, 엑셀이 담긴 하위 폴더는 폴더마다 한 사람
  if(await scan(base,nm(base),false))ppl.push(nm(base));for await(const h of base.values())if(h.kind!='file'&&!/^[._]/.test(h.name)&&(await scan(h,nm(h),true)||S.items.some(x=>x.own==nm(h))))ppl.push(nm(h));
