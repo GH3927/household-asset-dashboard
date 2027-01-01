@@ -72,11 +72,22 @@ mortgage. One home per person; add others as ordinary assets.
 - The home and its mortgage are always counted in net worth together or left out
   together. Net worth is shown both with and without the home, and the trend
   line leaves the home out.
-- Mortgage payments stay in spending, shown as their own category.
 - Payments for buying the home are left out of spending only if you pick them.
   They are still subtracted from the money left over.
 
 Entries are saved in `banksalad/homes.json` (not committed).
+
+## Loan repayment
+
+Each loan in the accounts section has a **상환 거래 연결** button. Pick the
+transactions that repay the loan; later ones with the same name are linked too.
+
+- Each payment is split into interest and principal from the rate and the days
+  between payments, and the principal is taken off the balance. A new Excel
+  file resets the balance to the bank's figure.
+- Add the repayment type (원리금균등, 원금균등, 체증식, 만기일시) and maturity
+  month to see the expected balance in later years.
+- The full payment stays in spending under **대출 상환**.
 
 ## Folder layout
 

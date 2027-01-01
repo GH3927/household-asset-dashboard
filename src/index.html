@@ -42,7 +42,7 @@ dialog{border:1px solid var(--ink);background:var(--bg);color:var(--ink);width:m
 <div class="scroll" id="mt" style="margin-top:28px"></div><h3 style="margin:36px 0 4px">어디에 썼는지 월별로 보기</h3><p class="sub" style="margin-bottom:8px">단위는 만원이고, 색이 진할수록 많이 쓴 달입니다.</p><div class="scroll" id="cg"></div></div></section>
 <style>#get a{color:inherit}</style>
 
-<section class="band plane" id="acc"><div class="in"><div class="row sp head"><div><h2>계좌와 자산</h2><p class="sub" style="margin-top:8px">체크를 끄면 순자산과 비중 계산에서 빠지고, 다시 켜면 들어갑니다.</p></div><div class="row"><button data-a="defs">기본 제외 항목</button><button data-a="home">집 등록</button><button class="main" data-a="addItem">자산·대출 추가</button></div></div><div id="home"></div><div class="scroll" id="items"></div></div></section>
+<section class="band plane" id="acc"><div class="in"><div class="row sp head"><div><h2>계좌와 자산</h2><p class="sub" style="margin-top:8px">체크를 끄면 순자산과 비중 계산에서 빠지고, 다시 켜면 들어갑니다.</p></div><div class="row"><button data-a="defs">기본 제외 항목</button><button data-a="home">집 등록</button><button class="main" data-a="addItem">자산·대출 추가</button></div></div><div id="home"></div><div id="loans"></div><div class="scroll" id="items"></div></div></section>
 
 <section class="band" id="spend"><div class="in"><div class="row sp head"><h2 id="spT">소비</h2><div class="row"><select id="month" aria-label="조회할 달" style="width:auto"></select><button data-a="addTx">직접 입력</button></div></div>
 <div class="figs" id="spFigs"></div><div class="g2"><div><h3>카테고리별 지출과 예산</h3><div id="cats"></div></div><div><h3>가장 큰 지출</h3><div id="top"></div></div></div>
