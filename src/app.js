@@ -58,6 +58,9 @@ let who='all';const SH=()=>S.show?.length?S.show:S.owners,inW=x=>who=='all'?!x.o
 let prev=null,month=null,lim=30;
 const save=()=>{FL=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('브라우저에 저장하지 못했습니다. ‘백업 저장’으로 보관하세요.')}};
 const net=()=>sum(I(),x=>x.off?0:x.kind=='대출'?-x.val:x.val);
+// 종류별 금액 기록: S.mix[사람|all][달]=[CLS 순서대로 금액], 집 제외. 없는 지난달은 past()로 추정
+const clsNow=()=>CLS.map(c=>sum(I().filter(x=>!x.off&&x.kind!='대출'&&!homePart(x)&&x.cls==c),x=>x.val));
+const withA=()=>SH().filter(o=>S.items.some(x=>x.own==o)),MX=()=>{if(who!='all'||!S.owners.length)return S.mix[who]??={};const P=withA(),o={};for(const m of Object.keys(S.mix[P[0]]||{}))if(P.every(p=>S.mix[p]?.[m]))o[m]=CLS.map((_,i)=>sum(P,p=>S.mix[p][m][i]));return o};
 function snap(){if(S.items.length&&!S.sample)for(const o of S.owners.length?S.owners:['all'])as(o,()=>{if(I().length){SN()[TM]=netX();MX()[TM]=clsNow()}})}
 syncHomes();fixW();snap();
 function edit(fn,msg){prev=JSON.stringify(S);fn();FL=null;syncHomes();fixW();snap();save();draw();if(msg)toast(msg,true)}
@@ -161,9 +164,6 @@ function bars(){const el=$('six'),ms=range(),d=ms.map(mt),W=el.clientWidth||600,
  $('mK').innerHTML=K.map(([l,,i])=>`<span><i style="background:var(--c${i})"></i>${l}</span>`).join('')+'<span class="sub">막대를 누르면 그 달의 상세 내역으로 이동합니다</span>';
  ms.forEach((m,i)=>{const cx=sl*(i+.5);K.forEach(([,k,ci],j)=>{const v=d[i][k],y=Math.max(0,v)/mx*(H-60),x=cx+(j-c/2)*(bw+2)+1;h+=`<rect x="${x}" y="${H-30-y}" width="${bw}" height="${y}" rx="2" fill="var(--c${ci})"/>`;if(lab&&v>0)h+=`<text x="${x+bw/2}" y="${H-36-y}" text-anchor="middle" style="font-size:12px">${Math.round(v/1e4)}</text>`});h+=`<text x="${cx}" y="${H-8}" text-anchor="middle">${n>8&&W<480?+m.slice(5):ml(m)}</text><rect data-i="${i}" x="${sl*i}" width="${sl}" height="${H}" fill="transparent" style="cursor:pointer"/>`});
  el.innerHTML=h+`<line x1="0" x2="${W}" y1="${H-30}" y2="${H-30}" stroke="var(--line)"/>`;el.onpointermove=e=>{const i=e.target.dataset.i;i==null?untip():tip(e,`${ms[i]}\n`+K.map(([l,k])=>`${l} ${won(d[i][k])}`).join('\n')+`${d[i].hom?`\n집 살 때 쓴 돈 ${won(d[i].hom)}`:''}\n남은 돈 ${won(rest(d[i]))}`)};el.onpointerleave=untip;el.onclick=e=>{const i=e.target.dataset.i;if(i!=null){untip();go(ms[i])}}}
-// 종류별 금액 기록: S.mix[사람|all][달]=[CLS 순서대로 금액], 집 제외. 없는 지난달은 past()로 추정
-const clsNow=()=>CLS.map(c=>sum(I().filter(x=>!x.off&&x.kind!='대출'&&!homePart(x)&&x.cls==c),x=>x.val));
-const withA=()=>SH().filter(o=>S.items.some(x=>x.own==o)),MX=()=>{if(who!='all'||!S.owners.length)return S.mix[who]??={};const P=withA(),o={};for(const m of Object.keys(S.mix[P[0]]||{}))if(P.every(p=>S.mix[p]?.[m]))o[m]=CLS.map((_,i)=>sum(P,p=>S.mix[p][m][i]));return o};
 // 지난달 추정. 통장: 지금 잔액에서 그 뒤의 거래를 거꾸로 뺀다. 투자: 그 뒤에 넣은 돈을 빼고 지금 비중으로 나눈다(수익률은 모름)
 function past(ms){
  if(who=='all'&&S.owners.length){const R=withA().map(o=>as(o,()=>past(ms))),o={};if(R.length)for(const m of ms)if(R.every(r=>r[m]))o[m]={c:CLS.map((_,i)=>sum(R,r=>r[m].c[i])),d:sum(R,r=>r[m].d)};return o}
