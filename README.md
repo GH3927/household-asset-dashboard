@@ -17,6 +17,15 @@ python tools/build.py --open
 Open the generated HTML in Chrome or Edge. Preview panes inside other apps, such
 as the Claude desktop app, cannot open folders or load saved data.
 
+### Without Python
+
+Someone who only uses the dashboard does not need Python. Give them the finished
+`내 자산 대시보드.html`, which is not in this repository, and have them open it in Chrome
+or Edge. Importing Excel files, saving changes and all charts work the same.
+
+Python is only needed to rebuild the HTML after changing `src/` and to fetch
+market prices. Without prices, investments show the values from the Excel file.
+
 ## Where your changes are saved
 
 Everything you change in the dashboard is written to
