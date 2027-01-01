@@ -40,6 +40,20 @@ spending. Unanswered bills stay in spending and are marked for review.
 Answers are saved in `banksalad/card-bills.json` (not committed). To change
 them, click **카드대금 설정 바꾸기** in the monthly section.
 
+## Savings and investment accounts
+
+Monthly figures are split into income, spending, savings and investment. Click
+**저축·투자 계좌 정하기** to mark each account as 일반 (everyday), 저축 (savings)
+or 투자 (investment). The dashboard also asks when it finds a likely new one.
+
+- Money moved into a savings or investment account is not spending, and money
+  taken out is not income.
+- Transfers are matched by person, amount and date (within one day).
+- Accounts without transactions in the file, such as brokerages, are matched by
+  the transfer name.
+
+Choices are saved in `banksalad/account-types.json` (not committed).
+
 ## Folder layout
 
 ```text
