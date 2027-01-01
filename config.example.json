@@ -1,0 +1,4 @@
+{
+  "exclude_names": ["Unlisted Company"],
+  "exclude_mortgage_owners": ["Person A"]
+}

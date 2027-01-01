@@ -1,0 +1,24 @@
+# Personal financial data: never commit
+뱅크샐러드/
+받은파일/
+자산백업_*
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.json
+!config.example.json
+
+# Build output (contains values from config.json)
+/*.html
+*.tmp
+
+# Python, editors, OS
+__pycache__/
+*.pyc
+.vscode/
+.idea/
+.claude/
+desktop.ini
+Thumbs.db
+~$*

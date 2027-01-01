@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>내 자산 한눈에</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#141414,#efefec);--sub:light-dark(#5c5c58,#a9a9a3);--plane:light-dark(#ebebe8,#262624);--line:light-dark(#d8d8d4,#3b3b38);--hi:#ffe600;--bad:light-dark(#b3261e,#ff8a80);--good:light-dark(#006c10,#53c556);
+--c0:light-dark(#257de0,#338ced);--c1:light-dark(#f47230,#e76624);--c2:light-dark(#00b894,#00a888);--c3:light-dark(#f2a600,#d28e05);--c4:light-dark(#ee7fac,#e24d8b);--c5:light-dark(#008a17,#0aac23)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Pretendard,"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all}
+.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}.in{max-width:1240px;margin:auto}.plane{background:var(--plane)}
+h1,h2,h3,p{margin:0}h1{font-size:20px}h2{font-size:clamp(26px,3vw,36px);line-height:1.15;letter-spacing:-.02em}h3{font-size:18px;margin-bottom:10px}
+.sub{color:var(--sub);font-size:14px}.num{font-variant-numeric:tabular-nums;white-space:nowrap}.r{text-align:right}.good{color:var(--good)}.bad{color:var(--bad)}
+button,.btn{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:none;color:inherit;cursor:pointer;border-radius:2px}
+button.main{background:var(--ink);color:var(--bg)}button.txt{border:0;padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:inherit;border-radius:2px;width:100%}
+:focus-visible{outline:3px solid var(--c0);outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.sp{justify-content:space-between}.head{margin-bottom:24px;align-items:end}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(24px,4vw,64px)}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;border-top:2px solid var(--ink);padding-top:14px;margin-bottom:30px}.figs b{display:block;font-size:clamp(20px,2.3vw,30px);line-height:1.25;letter-spacing:-.02em}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:6px max(4vw,16px)}nav .in{display:flex;gap:20px;align-items:center;overflow-x:auto}nav a{flex:none;color:inherit;text-decoration:none;line-height:44px}nav a:hover{text-decoration:underline}
+table{border-collapse:collapse;width:100%;font-size:15px}th{font-weight:500;color:var(--sub);text-align:left;font-size:13px}th,td{padding:8px 8px 8px 0;border-bottom:1px solid var(--line)}th.r{text-align:right}td button{min-height:36px}
+.scroll{overflow-x:auto}svg{display:block;width:100%;overflow:visible}svg text{fill:var(--sub);font-size:13px}
+.key{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:14px;margin:8px 0}.key i,.dot{display:inline-block;width:11px;height:11px;margin-right:7px}
+.bar{height:10px;background:var(--line);position:relative}.bar>i{display:block;height:100%;background:var(--ink)}
+#tip{position:fixed;z-index:20;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 10px;font-size:13px;white-space:pre-line;display:none}
+#toast{position:fixed;z-index:30;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;display:none;align-items:center;gap:8px;max-width:92vw}
+dialog{border:1px solid var(--ink);background:var(--bg);color:var(--ink);width:min(560px,94vw);padding:24px}dialog::backdrop{background:#0009}dialog label{display:block;margin:0 0 12px;font-size:14px}dialog h2{font-size:24px;margin-bottom:16px}
+@media(max-width:760px){.g2{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.hide{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<nav><div class="in"><h1 style="flex:none">내 자산</h1><a href="#mon">월별</a><a href="#acc">계좌</a><a href="#spend">소비</a><a href="#save">저축</a><a href="#inv">투자</a><span style="flex:1"></span><button class="txt" style="flex:none" data-a="backup">백업 저장</button><button class="txt" style="flex:none" data-a="restore">백업 열기</button></div></nav>
+<style>#sample{background:var(--plane);padding:8px max(4vw,16px)}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px;align-items:end}.net{font-size:clamp(34px,5vw,60px);line-height:1.08;letter-spacing:-.035em;font-weight:600;margin:4px 0 14px}.mark{background:var(--hi);color:#141414;padding:3px 10px;display:inline-block}
+.ck{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:44px}.ck input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--ink)}.off td{color:var(--sub)}#ex .ck{font-size:15px}
+#mix{display:flex;height:56px;gap:2px;margin-top:32px}@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="band" id="get" style="padding-block:18px;border-bottom:1px solid var(--line)"><div class="in"><div class="row sp"><div><b style="font-size:18px">내역 가져오기</b><p id="obs" class="sub"></p></div><div class="row"><button class="txt" data-a="redir">폴더 다시 고르기</button><button class="main" data-a="sync">받은 파일 반영하기</button></div></div><details style="margin-top:6px"><summary class="sub" style="min-height:36px;line-height:36px;cursor:pointer">가져오는 방법</summary><div class="o" style="margin-top:8px"><div><h3>금융사 연결</h3><p>각자 휴대폰의 뱅크샐러드 앱에 은행, 증권사와 쓰는 카드를 연결합니다. 처음 한 번만 하면 됩니다.</p></div><div><h3>파일로 받기</h3><p>뱅크샐러드 앱의 가계부 → 위쪽 톱니바퀴 → 파일로 받기. 받은 엑셀을 PC의 뱅크샐러드 폴더 안, 각자 이름 폴더에 저장합니다.</p></div><div><h3>반영하기</h3><p>‘받은 파일 반영하기’를 누르고 폴더를 고릅니다. 엑셀이 바로 들어 있는 폴더를 고르면 그 사람만, 사람별 폴더가 모인 폴더를 고르면 모두 보입니다. 파일 이름의 ~ 는 _ 로 자동으로 바꿉니다.</p></div></div>
+</details><details><summary class="sub" style="min-height:36px;line-height:36px;cursor:pointer">은행·증권사에서 직접 받은 파일 쓰기</summary><p class="sub">직접 받은 거래내역 파일은 이 화면에 끌어다 놓으세요. 겹치는 거래는 날짜와 금액으로 찾아 뺍니다.</p><div class="o">
+<div><h3>우리은행</h3><p id="o0" class="sub"></p><p>개인뱅킹 로그인 → 조회 → 거래내역조회 → 엑셀 저장</p><a href="https://www.wooribank.com" target="_blank" rel="noopener">우리은행 열기</a></div>
+<div><h3>카카오뱅크</h3><p id="o1" class="sub"></p><p>휴대폰 앱에서 계좌 → 거래내역 → 엑셀 파일을 이메일로 보내기 → PC에서 첨부파일 저장</p><a href="https://www.kakaobank.com" target="_blank" rel="noopener">카카오뱅크 열기</a></div>
+<div><h3>삼성증권</h3><p id="o2" class="sub"></p><p>홈페이지 또는 POP HTS [4205] 종합잔고에서 종목별 잔고를 엑셀로 저장</p><a href="https://www.samsungpop.com" target="_blank" rel="noopener">삼성증권 열기</a></div></div></details></div></section><div id="sample"><div class="in row sp"><span>지금 보이는 숫자는 모두 예시입니다.</span><button class="main" data-a="clear">비우고 내 자산 입력하기</button></div></div>
+<style>#who{display:flex;gap:0;margin-bottom:26px;flex-wrap:wrap}#who button{border-right-width:0}#who button:last-child{border-right-width:1px}#who button[aria-pressed=true]{background:var(--ink);color:var(--bg)}#pp{margin-top:28px}</style><section class="band"><div class="in"><div id="who" role="group" aria-label="누구의 자산을 볼지"></div><div class="hero"><div><div><span id="nw">순자산</span> <span class="sub">자산 − 대출</span></div><div class="net num" id="net"></div><div id="chg"></div><div id="ex"></div></div><div><svg id="trend" height="230" role="img" aria-label="월별 순자산 추이"></svg></div></div><div id="mix"></div><div class="key" id="mixkey"></div><div class="scroll" id="pp"></div></div></section>
+
+<style>#mon{padding-top:0}#mt tr[data-m]{cursor:pointer}#mt tr[data-m]:hover{background:var(--plane)}#mt button{min-height:36px;padding:0}#mt tfoot td{border-bottom:0;border-top:2px solid var(--ink);font-weight:600}#cg td,#cg th{padding:7px 8px;text-align:right;white-space:nowrap}#cg .name{position:sticky;left:0;background:var(--bg);text-align:left}</style>
+<section class="band" id="mon"><div class="in"><div class="row sp head"><h2 id="mT">월별 수입과 지출</h2><select id="per" aria-label="조회 기간" style="width:auto"></select></div><div class="figs" id="mF"></div>
+<div class="key"><span><i style="background:var(--c0)"></i>수입</span><span><i style="background:var(--c1)"></i>지출</span><span class="sub">막대를 누르면 그 달의 상세 내역으로 이동합니다</span></div><label class="ck" style="margin-bottom:10px"><input type="checkbox" id="skip"><span>내 계좌끼리 옮긴 돈과 카드대금 빼고 보기<br><span class="sub">끄면 들어온 돈은 모두 수입, 나간 돈은 모두 지출로 계산합니다.</span></span></label><div id="miss"></div><svg id="six" height="280" role="img" aria-label="월별 수입과 지출"></svg>
+<div class="scroll" id="mt" style="margin-top:28px"></div><h3 style="margin:36px 0 4px">어디에 썼는지 월별로 보기</h3><p class="sub" style="margin-bottom:8px">단위는 만원이고, 색이 진할수록 많이 쓴 달입니다.</p><div class="scroll" id="cg"></div></div></section>
+<style>#get .o{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:20px}#get .o>div{border-top:2px solid var(--ink);padding-top:12px}#get a{color:inherit}@media(max-width:760px){#get .o{grid-template-columns:minmax(0,1fr)}}</style>
+
+<section class="band plane" id="acc"><div class="in"><div class="row sp head"><div><h2>계좌와 자산</h2><p class="sub" style="margin-top:8px">체크를 끄면 순자산과 비중 계산에서 빠지고, 다시 켜면 들어갑니다.</p></div><button class="main" data-a="addItem">자산·대출 추가</button></div><div class="scroll" id="items"></div></div></section>
+
+<section class="band" id="spend"><div class="in"><div class="row sp head"><h2 id="spT">소비</h2><div class="row"><select id="month" aria-label="조회할 달" style="width:auto"></select><button data-a="addTx">직접 입력</button><button class="main" data-a="imp">은행·카드 파일 불러오기</button></div></div>
+<div class="figs" id="spFigs"></div><div class="g2"><div><h3>카테고리별 지출과 예산</h3><div id="cats"></div></div><div><h3>가장 큰 지출</h3><div id="top"></div></div></div>
+<div class="row sp" style="margin:36px 0 8px"><h3 style="margin:0">거래 내역</h3><input id="q" placeholder="내용·카테고리 검색" aria-label="거래 검색" style="width:240px"></div><div class="scroll" id="tx"></div></div></section>
+
+<section class="band plane" id="save"><div class="in"><div class="row sp head"><h2>저축 계획</h2><button class="main" data-a="addGoal">목표 추가</button></div><div class="figs" id="svFigs"></div><div id="goals"></div></div></section>
+
+<section class="band" id="inv"><div class="in"><h2 style="margin-bottom:24px">투자 계획</h2><div class="g2"><div><h3>목표 비중과 현재 비중</h3><p class="sub" style="margin-bottom:10px">부동산과 실물 자산은 빼고 계산합니다. 목표는 직접 정한 값을 넣으세요.</p><div id="alloc"></div></div>
+<div><h3>앞으로 얼마나 모일까</h3><div class="row" style="flex-wrap:nowrap;align-items:end"><label class="sub">매달 투자(만원)<input id="pM" type="number" min="0"></label><label class="sub">연 수익률 가정(%)<input id="pR" type="number" step="0.5" min="-20" max="30"></label><label class="sub">기간(년)<input id="pY" type="number" min="1" max="50"></label></div><p id="pT" style="margin:16px 0 4px;font-size:18px"></p><div class="key"><span><i style="background:var(--c0)"></i>예상 금액</span><span><i style="background:var(--c1)"></i>넣은 돈</span></div><svg id="proj" height="250" role="img" aria-label="투자 예상 금액"></svg><p class="sub" style="margin-top:10px">매달 같은 수익률이 난다고 가정한 계산입니다. 세금·수수료·물가는 반영하지 않았고, 실제 수익은 원금보다 적을 수 있습니다.</p></div></div></div></section>
+<footer class="band plane"><div class="in sub">데이터는 이 컴퓨터의 이 브라우저에만 저장되고 외부로 전송되지 않습니다. 브라우저 기록을 지우면 사라지므로 바꾼 뒤에는 ‘백업 저장’을 눌러 자산 폴더에 보관하세요. 비밀번호와 전체 계좌번호는 적지 마세요.</div></footer>
+<dialog id="dlg"></dialog><div id="tip"></div><div id="toast" role="status"></div><input type="file" id="file" hidden>
+<script>{{XLSX_JS}}</script>
+<script>
+{{APP_JS}}</script></body></html>
