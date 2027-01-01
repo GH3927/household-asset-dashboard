@@ -4,7 +4,8 @@ Usage (py311 env):
     python tools/prices.py            # fetch once
     python tools/prices.py --watch    # keep fetching every 60 seconds (Ctrl+C stops)
 
-Only product names and ticker codes are sent (Naver Finance, Yahoo Finance).
+Only product names and ticker codes are sent (Naver Finance,
+Yahoo Finance, FunETF).
 Amounts and people's names never leave this computer. The result is written to
 banksalad/<person>/prices.json, which the dashboard reads.
 """
@@ -30,12 +31,14 @@ OUTPUT = "prices.json"
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 KST = timezone(timedelta(hours=9))
 KR_CODE = re.compile(r"\d[0-9A-Z]{5}")
-CODE = re.compile(r"[0-9A-Z][0-9A-Z.\-]{0,9}")
+FUND_CODE = re.compile(r"K[0-9A-Z]{11}")
+CODE = re.compile(r"[0-9A-Z][0-9A-Z.\-]{0,11}")
 NATIONS = {"KOR": "KR", "USA": "US"}  # markets with a price source
 
 
 def get(url: str) -> str:
-    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    headers = {"User-Agent": "Mozilla/5.0", "Accept": "application/json, */*"}
+    request = urllib.request.Request(url, headers=headers)
     with urllib.request.urlopen(request, timeout=10) as response:
         return response.read().decode("utf-8", "replace")
 
@@ -74,24 +77,27 @@ def product_names(path: Path) -> list[str]:
     return names
 
 
-def user_codes(folder: Path) -> set[str]:
-    """Codes the user typed in the dashboard."""
+def user_codes(folder: Path) -> dict[str, str]:
+    """Codes the user chose in the dashboard, by product name. "-" means no price."""
     try:
         record = json.loads((folder / RECORD).read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return set()
-    edits = record.get("itemEdits") or {}
-    codes = {str(e["code"]).strip().upper() for e in edits.values() if isinstance(e, dict) and e.get("code")}
-    return {c for c in codes if CODE.fullmatch(c)}  # "-" means the user wants no price
+        return {}
+    codes: dict[str, str] = {}
+    for key, edit in (record.get("itemEdits") or {}).items():
+        code = str(edit.get("code") or "").strip().upper() if isinstance(edit, dict) else ""
+        if code == "-" or CODE.fullmatch(code):
+            codes[plain(re.sub(r"#\d+$", "", key.split("|")[-1]))] = code
+    return codes
 
 
 def search(text: str) -> list[dict[str, str]]:
-    query = urllib.parse.urlencode({"q": text, "target": "stock,etf"})
+    query = urllib.parse.urlencode({"q": text, "target": "stock,etf,fund"})
     items = json.loads(get(f"https://ac.stock.naver.com/ac?{query}")).get("items", [])
     return [
-        {"code": str(i["code"]).replace(" ", "."), "name": str(i["name"]), "nation": NATIONS[i["nationCode"]]}
+        {"code": str(i["code"]).replace(" ", "."), "name": str(i["name"]), "nation": NATIONS.get(i["nationCode"], "KR")}
         for i in items
-        if i.get("nationCode") in NATIONS
+        if i.get("nationCode") in NATIONS or i.get("category") == "fund"
     ]
 
 
@@ -106,7 +112,11 @@ def find_code(name: str) -> tuple[str | None, list[dict[str, str]]]:
     for query in dict.fromkeys(q for q in queries if len(q) > 1):
         found = search(query)
         for item in found:
-            if plain(item["name"]) == plain(name):
+            same = plain(item["name"]) == plain(name)
+            # Fund classes are written both as "Ce" and "C-e".
+            if FUND_CODE.fullmatch(item["code"]):
+                same = plain(item["name"]).replace("-", "") == plain(name).replace("-", "")
+            if same:
                 return item["code"], []
         if found:
             return None, found[:6]
@@ -129,6 +139,37 @@ def korean_quote(code: str, start: date) -> dict[str, Any]:
         "time": now["localTradedAt"][:16].replace("T", " "),
         "days": days,
     }
+
+
+fund_cache: dict[str, tuple[float, dict[str, Any]]] = {}
+
+
+def fund_quote(code: str) -> dict[str, Any]:
+    """Daily base prices of a Korean fund. Only the last month is available.
+
+    Base prices change once a day, so --watch asks again only every hour.
+    """
+    if code in fund_cache and time.monotonic() - fund_cache[code][0] < 3600:
+        return fund_cache[code][1]
+    days: dict[str, float] = {}
+    end = date.today() + timedelta(days=1)
+    query = urllib.parse.urlencode({"fundCd": code, "schNavMode": "T", "gijunYmd": f"{end:%Y%m%d}"})
+    for row in json.loads(get(f"https://www.funetf.co.kr/api/public/product/view/fundnav?{query}")):
+        d = row["gijunYmd"]
+        days[f"{d[:4]}-{d[4:6]}-{d[6:]}"] = float(row["gijunGa"])
+    ordered = sorted(days)
+    price = days[ordered[-1]]
+    before = days[ordered[-2]] if len(ordered) > 1 else price
+    quote = {
+        "name": next((i["name"] for i in search(code) if i["code"] == code), code),
+        "nation": "KR",
+        "price": price,
+        "change": round((price / before - 1) * 100, 2),
+        "time": ordered[-1],
+        "days": days,
+    }
+    fund_cache[code] = (time.monotonic(), quote)
+    return quote
 
 
 def yahoo(symbol: str) -> tuple[dict[str, Any], dict[str, float]]:
@@ -172,7 +213,7 @@ Found = tuple[str | None, list[dict[str, str]]]
 
 def update(known: dict[str, Found]) -> None:
     """Fetch once for every person. `known` remembers name lookups between runs."""
-    people: dict[Path, tuple[list[str], set[str]]] = {}
+    people: dict[Path, tuple[list[str], dict[str, str]]] = {}
     oldest = date.today()
     for folder in sorted(p for p in DATA.iterdir() if p.is_dir()):
         files = sorted(folder.glob("*.xlsx"), key=lambda p: p.stat().st_mtime)
@@ -198,6 +239,8 @@ def update(known: dict[str, Found]) -> None:
     def fetch(code: str) -> tuple[str, dict[str, Any] | None]:
         try:
             start = oldest - timedelta(days=30)
+            if FUND_CODE.fullmatch(code):
+                return code, fund_quote(code)
             return code, korean_quote(code, start) if KR_CODE.fullmatch(code) else us_quote(code)
         except (OSError, ValueError, KeyError, IndexError, TypeError) as error:
             print(f"{code}: 시세를 가져오지 못했습니다 ({error}).")
@@ -208,7 +251,7 @@ def update(known: dict[str, Found]) -> None:
         for name, answer in pool.map(look_up, sorted(new)):
             if answer:
                 known[plain(name)] = answer
-        codes = {c for _, own in people.values() for c in own}
+        codes = {c for _, own in people.values() for c in own.values() if c != "-"}
         codes |= {c for names, _ in people.values() for n in names if (c := known.get(plain(n), (None, []))[0])}
         quotes = {code: quote for code, quote in pool.map(fetch, sorted(codes)) if quote}
 
@@ -222,14 +265,18 @@ def update(known: dict[str, Found]) -> None:
         answers = {plain(n): known.get(plain(n), (None, [])) for n in names}
         found = {n: code for n, (code, _) in answers.items() if code}
         near = {n: similar for n, (_, similar) in answers.items() if similar}
-        wanted = set(found.values()) | own
+        wanted = set(found.values()) | {c for c in own.values() if c != "-"}
         # Keep the last price when one product fails.
-        mine = {c: quotes.get(c) or before[c] for c in sorted(wanted) if c in quotes or c in before}
+        mine = {c: dict(quotes.get(c) or before[c]) for c in sorted(wanted) if c in quotes or c in before}
+        # Fund prices go back one month only, so keep the older days already saved.
+        for code in mine:
+            if FUND_CODE.fullmatch(code):
+                mine[code]["days"] = {**before.get(code, {}).get("days", {}), **mine[code]["days"]}
         temp = target.with_suffix(".tmp")
         data = {"at": now, "names": found, "near": near, "quotes": mine}
         temp.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         temp.replace(target)
-        missing = sorted({n for n in names if plain(n) not in found})
+        missing = sorted({n for n in names if plain(n) not in found and plain(n) not in own})
         print(f"{now[:16]} {folder.name}: 시세 {len([c for c in wanted if c in quotes])}개를 가져왔습니다.")
         if missing:
             print("  이름이 정확히 같은 종목이 없는 상품: " + ", ".join(missing))

@@ -95,9 +95,9 @@ It looks up each investment, saves the prices in `banksalad/<person>/prices.json
 and repeats every 60 seconds until you press Ctrl+C. Leave out `--watch` to fetch
 once. An open dashboard picks up new prices within about 30 seconds.
 
-- Only product names and ticker codes are sent, to Naver Finance and Yahoo Finance.
-  These are unofficial sources: prices can be late or wrong, or stop working.
-- Korean and US listings are supported. Products without an exact name match keep the
+- Only product names and ticker codes are sent, to Naver Finance, Yahoo Finance
+  and FunETF. These are unofficial sources: prices can be late or wrong, or stop working.
+- Korean and US listings and Korean funds are supported. Products without an exact name match keep the
   value from the file. Click **종목 연결** in the investment section to pick a similar
   product, type a code, or keep the file's value.
 
