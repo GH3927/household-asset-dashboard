@@ -286,6 +286,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="보유 종목의 시세를 가져옵니다.")
     parser.add_argument("--watch", nargs="?", type=int, const=60, metavar="초", help="계속 가져옵니다 (기본 60초마다)")
     args = parser.parse_args()
+    if not DATA.is_dir():
+        raise SystemExit("banksalad 폴더가 없습니다. banksalad/<이름>/ 폴더를 만들고 뱅크샐러드 엑셀을 넣어 주세요.")
     known: dict[str, Found] = {}
     update(known)
     if args.watch is None:
