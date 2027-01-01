@@ -2,6 +2,10 @@
 뱅크샐러드/
 받은파일/
 자산백업_*
+# Original screenshots (edited copies go in docs/)
+/*.jpg
+/*.jpeg
+/*.png
 *.xlsx
 *.xls
 *.xlsm

@@ -24,15 +24,15 @@ python tools/build.py --open
 
 ## How to export from BankSalad (뱅크샐러드에서 엑셀 받는 방법)
 
-![뱅크샐러드 엑셀 받는 순서](docs/banksalad-export.svg)
+![뱅크샐러드 엑셀 받는 순서](docs/banksalad-export.png)
 
 1. 뱅크샐러드 앱에서 **가계부**를 열고 위쪽 **톱니바퀴**를 누릅니다.
-2. **파일로 받기**를 누릅니다.
+2. 설정 맨 아래의 **데이터 내보내기**를 누릅니다. **파일로 받기**가 나오면 이어서 누릅니다.
 3. 기간(한 번에 최대 1년)과 받을 이메일을 넣습니다. 엑셀 비밀번호를 정하라고 나오면 기억해 두세요.
 4. 메일로 온 엑셀을 PC의 `뱅크샐러드/<이름>/` 폴더에 저장합니다. 메일이 안 보이면 스팸함을 확인하세요.
 
 기간 선택은 iOS 26.32.0, Android 26.34.0 이상에서 됩니다.
-그림은 직접 그린 것이며, 실제 화면은 [공식 글](https://www.banksalad.com/articles/%EA%B0%80%EA%B3%84%EB%B6%80-%EC%97%91%EC%85%80-%EC%96%B4%ED%94%8C-%EC%B6%94%EC%B2%9C-%EC%96%91%EC%8B%9D)에서 볼 수 있습니다.
+금액과 거래내역은 가린 화면입니다. 다음 입력 화면은 [공식 글](https://www.banksalad.com/articles/%EA%B0%80%EA%B3%84%EB%B6%80-%EC%97%91%EC%85%80-%EC%96%B4%ED%94%8C-%EC%B6%94%EC%B2%9C-%EC%96%91%EC%8B%9D)에서 볼 수 있습니다.
 출처: [뱅크샐러드 고객센터](https://help.banksalad.com/207)
 
 ## Monthly use

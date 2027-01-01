@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
-GUIDE = ROOT / "docs" / "banksalad-export.svg"
+GUIDE = ROOT / "docs" / "banksalad-export.png"
 CONFIG = ROOT / "config.json"
 # The browser keys saved data to this file's location, so keep the name.
 OUTPUT = ROOT / "내 자산 대시보드.html"
@@ -54,7 +54,7 @@ def build(config: dict[str, list[str]]) -> str:
     config_js = json.dumps(config, ensure_ascii=False).replace("<", "\\u003c")
     app = fill(read(SRC / "app.js"), "CONFIG", config_js)
     html = fill(read(SRC / "index.html"), "APP_JS", app)
-    guide = base64.b64encode(read(GUIDE).encode("utf-8")).decode("ascii")
+    guide = base64.b64encode(GUIDE.read_bytes()).decode("ascii")
     html = fill(html, "EXPORT_GUIDE", guide)
     return fill(html, "XLSX_JS", read(SRC / "vendor" / "xlsx.js"))
 
