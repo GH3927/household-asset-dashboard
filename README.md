@@ -22,6 +22,20 @@ python tools/build.py --open
 | `exclude_names` | Assets or loans left out of net worth by default if their name contains one of these |
 | `exclude_mortgage_owners` | People whose mortgage is left out by default |
 
+## Folder layout
+
+```text
+household-asset-dashboard/
+├─ banksalad/<person>/   BankSalad Excel files, one folder per person (not committed)
+├─ docs/                 Images used in the guide
+├─ src/                  Dashboard source
+├─ tools/                Python build and file collection scripts
+├─ config.json           Personal settings (not committed)
+└─ 내 자산 대시보드.html   Generated dashboard (not committed)
+```
+
+Folder names under `banksalad/` are shown as people's names in the dashboard.
+
 ## How to export from BankSalad (뱅크샐러드에서 엑셀 받는 방법)
 
 ![뱅크샐러드 엑셀 받는 순서](docs/banksalad-export.png)
@@ -39,7 +53,13 @@ python tools/build.py --open
 
 1. Export the Excel file from the BankSalad app (see above).
 2. Save it to `banksalad/<person>/`.
-3. Open the dashboard and click **받은 파일 반영하기**.
+3. Open the dashboard and click **받은 파일 반영하기**. The first time, or after
+   moving the folder, choose the `banksalad` folder with **폴더 다시 고르기**.
+4. Click **백업 저장** to keep a backup. The data is stored only in the browser.
+
+By default every deposit counts as income and every withdrawal as spending.
+Turn on **내 계좌끼리 옮긴 돈과 카드대금 빼고 보기** to leave out transfers and
+card bill payments.
 
 To gather files downloaded directly from banks, run `python tools/collect.py`.
 You sign in yourself; the script only copies the downloaded files.
