@@ -30,6 +30,16 @@ loans to count in net worth. Unchecked items are remembered per person in
 To change the choice later, click **기본 제외 항목** in the accounts section.
 Saving there updates the file; the browser may ask for permission to edit the folder.
 
+## Card bills
+
+Card purchases and the monthly card bill would count the same money twice. The
+dashboard finds bill payments in any account by name and asks once per card
+company whether its purchases are in the file. If so, the bill is left out of
+spending. Unanswered bills stay in spending and are marked for review.
+
+Answers are saved in `banksalad/card-bills.json` (not committed). To change
+them, click **카드대금 설정 바꾸기** in the monthly section.
+
 ## Folder layout
 
 ```text
@@ -64,7 +74,8 @@ Folder names under `banksalad/` are shown as people's names in the dashboard.
    moving the folder, choose the `banksalad` folder with **폴더 다시 고르기**.
 4. Click **백업 저장** to keep a backup. The data is stored only in the browser.
 
-By default every deposit counts as income and every withdrawal as spending.
+By default every deposit counts as income and every withdrawal as spending,
+except card bills that duplicate card purchases.
 Turn on **내 계좌끼리 옮긴 돈과 카드대금 빼고 보기** to leave out transfers and
 card bill payments.
 
