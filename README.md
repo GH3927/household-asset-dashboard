@@ -88,8 +88,9 @@ once. An open dashboard picks up new prices within about 30 seconds.
 
 - Only product names and ticker codes are sent, to Naver Finance and Yahoo Finance.
   These are unofficial sources: prices can be late or wrong, or stop working.
-- Products not found by name, and unlisted ones, keep the value from the file. For a listed
-  product, enter its code under **수정** in the accounts section.
+- Korean and US listings are supported. Products without an exact name match keep the
+  value from the file. Click **종목 연결** in the investment section to pick a similar
+  product, type a code, or keep the file's value.
 
 ## Net worth chart
 

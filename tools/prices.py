@@ -30,6 +30,8 @@ OUTPUT = "prices.json"
 NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
 KST = timezone(timedelta(hours=9))
 KR_CODE = re.compile(r"\d[0-9A-Z]{5}")
+CODE = re.compile(r"[0-9A-Z][0-9A-Z.\-]{0,9}")
+NATIONS = {"KOR": "KR", "USA": "US"}  # markets with a price source
 
 
 def get(url: str) -> str:
@@ -79,16 +81,36 @@ def user_codes(folder: Path) -> set[str]:
     except (OSError, ValueError):
         return set()
     edits = record.get("itemEdits") or {}
-    return {str(e["code"]).strip().upper() for e in edits.values() if isinstance(e, dict) and e.get("code")}
+    codes = {str(e["code"]).strip().upper() for e in edits.values() if isinstance(e, dict) and e.get("code")}
+    return {c for c in codes if CODE.fullmatch(c)}  # "-" means the user wants no price
 
 
-def find_code(name: str) -> str | None:
-    """Look up a code by name. Only an exact name match counts."""
-    query = urllib.parse.urlencode({"q": name, "target": "stock,etf"})
-    for item in json.loads(get(f"https://ac.stock.naver.com/ac?{query}")).get("items", []):
-        if plain(item["name"]) == plain(name):
-            return str(item["code"])
-    return None
+def search(text: str) -> list[dict[str, str]]:
+    query = urllib.parse.urlencode({"q": text, "target": "stock,etf"})
+    items = json.loads(get(f"https://ac.stock.naver.com/ac?{query}")).get("items", [])
+    return [
+        {"code": str(i["code"]).replace(" ", "."), "name": str(i["name"]), "nation": NATIONS[i["nationCode"]]}
+        for i in items
+        if i.get("nationCode") in NATIONS
+    ]
+
+
+def find_code(name: str) -> tuple[str | None, list[dict[str, str]]]:
+    """Look up a code by name. Only an exact name match is used.
+
+    Otherwise return similar products for the user to choose from, dropping
+    words from the end of the name until something turns up.
+    """
+    words = re.sub(r"[(\[].*?[)\]]", " ", name).split()
+    queries = [name] + [" ".join(words[:n]) for n in range(len(words), max(0, len(words) - 4), -1)]
+    for query in dict.fromkeys(q for q in queries if len(q) > 1):
+        found = search(query)
+        for item in found:
+            if plain(item["name"]) == plain(name):
+                return item["code"], []
+        if found:
+            return None, found[:6]
+    return None, []
 
 
 def korean_quote(code: str, start: date) -> dict[str, Any]:
@@ -101,6 +123,7 @@ def korean_quote(code: str, start: date) -> dict[str, Any]:
     }
     return {
         "name": now["stockName"],
+        "nation": "KR",
         "price": float(now["closePriceRaw"]),
         "change": float(now["fluctuationsRatioRaw"]),
         "time": now["localTradedAt"][:16].replace("T", " "),
@@ -123,7 +146,7 @@ def yahoo(symbol: str) -> tuple[dict[str, Any], dict[str, float]]:
 
 def us_quote(code: str) -> dict[str, Any]:
     """US price converted to won, each day with that day's exchange rate."""
-    meta, closes = yahoo(code)
+    meta, closes = yahoo(code.replace(".", "-"))  # BRK.B is BRK-B on Yahoo
     if meta.get("currency") != "USD":
         raise ValueError("원화나 달러로 거래되는 종목이 아닙니다")
     fx_meta, fx = yahoo("KRW=X")
@@ -136,6 +159,7 @@ def us_quote(code: str) -> dict[str, Any]:
     price = float(meta["regularMarketPrice"])
     return {
         "name": meta.get("longName") or code,
+        "nation": "US",
         "price": round(price * float(fx_meta["regularMarketPrice"]), 2),
         "change": round((price / ordered[-2] - 1) * 100, 2) if len(ordered) > 1 else 0,
         "time": datetime.fromtimestamp(meta["regularMarketTime"], KST).strftime("%Y-%m-%d %H:%M"),
@@ -143,7 +167,10 @@ def us_quote(code: str) -> dict[str, Any]:
     }
 
 
-def update(known: dict[str, str | None]) -> None:
+Found = tuple[str | None, list[dict[str, str]]]
+
+
+def update(known: dict[str, Found]) -> None:
     """Fetch once for every person. `known` remembers name lookups between runs."""
     people: dict[Path, tuple[list[str], set[str]]] = {}
     oldest = date.today()
@@ -162,11 +189,11 @@ def update(known: dict[str, str | None]) -> None:
     if not people:
         raise SystemExit("banksalad 폴더에서 사람별 뱅크샐러드 엑셀을 찾지 못했습니다.")
 
-    def look_up(name: str) -> tuple[str, str | None, bool]:
+    def look_up(name: str) -> tuple[str, Found | None]:
         try:
-            return name, find_code(name), True
+            return name, find_code(name)
         except (OSError, ValueError, KeyError):
-            return name, None, False
+            return name, None
 
     def fetch(code: str) -> tuple[str, dict[str, Any] | None]:
         try:
@@ -178,11 +205,11 @@ def update(known: dict[str, str | None]) -> None:
 
     with ThreadPoolExecutor(4) as pool:
         new = {n for names, _ in people.values() for n in names if plain(n) not in known}
-        for name, code, answered in pool.map(look_up, sorted(new)):
-            if answered:
-                known[plain(name)] = code
+        for name, answer in pool.map(look_up, sorted(new)):
+            if answer:
+                known[plain(name)] = answer
         codes = {c for _, own in people.values() for c in own}
-        codes |= {c for names, _ in people.values() for n in names if (c := known.get(plain(n)))}
+        codes |= {c for names, _ in people.values() for n in names if (c := known.get(plain(n), (None, []))[0])}
         quotes = {code: quote for code, quote in pool.map(fetch, sorted(codes)) if quote}
 
     now = datetime.now(KST).strftime("%Y-%m-%d %H:%M:%S")
@@ -192,25 +219,27 @@ def update(known: dict[str, str | None]) -> None:
             before = json.loads(target.read_text(encoding="utf-8")).get("quotes", {})
         except (OSError, ValueError, AttributeError):
             before = {}
-        found = {plain(n): c for n in names if (c := known.get(plain(n)))}
+        answers = {plain(n): known.get(plain(n), (None, [])) for n in names}
+        found = {n: code for n, (code, _) in answers.items() if code}
+        near = {n: similar for n, (_, similar) in answers.items() if similar}
         wanted = set(found.values()) | own
         # Keep the last price when one product fails.
         mine = {c: quotes.get(c) or before[c] for c in sorted(wanted) if c in quotes or c in before}
         temp = target.with_suffix(".tmp")
-        data = {"at": now, "names": found, "quotes": mine}
+        data = {"at": now, "names": found, "near": near, "quotes": mine}
         temp.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
         temp.replace(target)
         missing = sorted({n for n in names if plain(n) not in found})
         print(f"{now[:16]} {folder.name}: 시세 {len([c for c in wanted if c in quotes])}개를 가져왔습니다.")
         if missing:
-            print("  이름으로 찾지 못한 상품: " + ", ".join(missing))
+            print("  이름이 정확히 같은 종목이 없는 상품: " + ", ".join(missing))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="보유 종목의 시세를 가져옵니다.")
     parser.add_argument("--watch", nargs="?", type=int, const=60, metavar="초", help="계속 가져옵니다 (기본 60초마다)")
     args = parser.parse_args()
-    known: dict[str, str | None] = {}
+    known: dict[str, Found] = {}
     update(known)
     if args.watch is None:
         return
