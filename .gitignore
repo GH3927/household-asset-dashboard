@@ -1,6 +1,5 @@
 # Personal financial data: never commit
 banksalad/
-뱅크샐러드/
 받은파일/
 자산백업_*
 # Original screenshots (edited copies go in docs/)
@@ -12,9 +11,8 @@ banksalad/
 *.xlsm
 *.csv
 *.json
-!config.example.json
 
-# Build output (contains values from config.json)
+# Build output
 /*.html
 *.tmp
 
