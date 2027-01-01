@@ -106,7 +106,8 @@ Folder names under `banksalad/` are shown as people's names in the dashboard.
 4. Click **백업 저장** to keep a backup. The data is stored only in the browser.
 
 By default every deposit counts as income and every withdrawal as spending,
-except transfers between one person's own accounts, money moved to or from
+except cancelled payments (the same card, name and amount charged and refunded
+within 31 days), transfers between one person's own accounts, money moved to or from
 savings and investments, and card bills that duplicate card purchases. Own
 transfers are pairs of the same amount leaving one account and reaching another
 within two minutes. When several person folders hold Excel files, transfers
