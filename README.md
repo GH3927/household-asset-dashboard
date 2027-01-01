@@ -66,6 +66,13 @@ or 투자 (investment). The dashboard also asks when it finds a likely new one.
 - Accounts without transactions in the file, such as brokerages, are matched by
   the transfer name.
 
+## Regular deposits missing from the file
+
+Some deposits, such as an employer's pension contribution, never appear in the
+BankSalad file. Click **정기 입금 등록** to enter the amount, day and period. The
+same amount is added to income and to investment or savings, so the money left
+over does not change. Nothing is added once the real deposit shows up in the file.
+
 ## Net worth chart
 
 The top chart shows net worth and each asset type. Every month is recorded once
