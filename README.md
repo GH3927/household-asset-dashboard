@@ -57,12 +57,6 @@ or 투자 (investment). The dashboard also asks when it finds a likely new one.
 
 Choices are saved in `banksalad/account-types.json` (not committed).
 
-## Refunds
-
-Refunds without a matching payment reduce spending instead of counting as income.
-If one is real income, set its category to **수입** in the transaction list. The
-name is saved in `banksalad/income-names.json` (not committed).
-
 ## Home and mortgage
 
 Click **집 등록** in the accounts section to enter a home price and link its
