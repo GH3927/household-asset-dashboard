@@ -83,7 +83,7 @@ subtract later deposits without knowing past market prices.
 
 ## Home and mortgage
 
-Click **집 등록** in the accounts section to enter a home price and link its
+Click **부동산 등록** in the accounts section to enter a home price and link its
 mortgage. One home per person; add others as ordinary assets.
 
 - The home and its mortgage are always counted in net worth together or left out
