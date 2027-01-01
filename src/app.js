@@ -1,5 +1,7 @@
 {
 const $=i=>document.getElementById(i),KEY='asset-dashboard-v1';
+// norm()이 시작할 때 쓰므로 맨 위에 둔다
+const KV=['일반','저축','투자'];
 const CLS=['현금·예금','국내주식','해외주식','채권','부동산·실물','기타'],KIND=['은행','증권','연금','부동산','기타','대출'],INVC=[0,1,2,3,5].map(i=>CLS[i]);
 const EXP=['식비','카페·간식','주거·관리','교통','통신·구독','쇼핑','의료·건강','문화·여행','교육','보험','카드대금','기타'],IN='수입',TR='이체·저축',CATS=[...EXP,IN,TR];
 const RULE=[['카드대금',/카드대금|카드결제|신용카드|(삼성|신한|현대|롯데|국민|KB|하나|BC|비씨|농협|NH|우리)카드/i],[TR,/적금|예금가입|증권|투자|IRP|연금저축|내계좌|자동이체저축|대출상환/i],['카페·간식',/스타벅스|커피|카페|이디야|메가엠지씨|투썸|빽다방|컴포즈|베이커리|파리바게|뚜레쥬르|배스킨/i],['식비',/배달의민족|우아한형제|요기요|쿠팡이츠|식당|김밥|치킨|피자|버거|맥도날드|이마트|홈플러스|롯데마트|마트|GS25|CU|씨유|세븐일레븐|편의점|컬리|국밥|반찬/i],['주거·관리',/월세|관리비|전기|한국전력|도시가스|수도|대출이자|이자납입/i],['교통',/지하철|버스|티머니|택시|카카오T|코레일|SRT|주유|에너지|오일|주차|하이패스|쏘카/i],['통신·구독',/SKT|SK텔레콤|KT|LG유플러스|LGU|통신|넷플릭스|유튜브|YOUTUBE|멜론|구독|GOOGLE|APPLE|CLAUDE/i],['의료·건강',/병원|의원|약국|치과|한의원|헬스|필라테스|안과/i],['보험',/보험|생명|화재|손해/i],['교육',/학원|교보문고|예스24|알라딘|강의|클래스|서점/i],['문화·여행',/CGV|메가박스|롯데시네마|영화|호텔|항공|여행|야놀자|여기어때|공연/i],['쇼핑',/쿠팡|네이버페이|11번가|G마켓|무신사|올리브영|다이소|백화점|아울렛|유니클로/i]];
@@ -35,7 +37,8 @@ function norm(o){const b=blank();if(!o||!Array.isArray(o.items)||!Array.isArray(
  b.snaps=obj(Object.fromEntries(Object.entries(o.snaps||{}).filter(([k])=>mo.test(k))),num);b.budgets=obj(o.budgets,num);b.targets=obj(o.targets,num);b.rules=obj(o.rules,r=>({cat:CATS.includes(r?.cat)?r.cat:'기타',in:!!r?.in}));
  if(!o.ex3)b.tx.forEach(t=>{if(t.cat==TR&&t.amt>0&&PAY.test(t.memo)&&!b.rules[t.memo])t.cat=IN});b.ex3=true;
  b.files=(o.files||[]).map(String);b.hasCard=!!o.hasCard;b.skip=!!o.skip;const p=o.plan||{};b.plan={m:p.m==null?null:num(p.m),r:num(p.r??4),y:Math.min(50,Math.max(1,num(p.y??10)))};return b}
-try{const j=localStorage.getItem(KEY);S=j?norm(JSON.parse(j)):demo()}catch(e){S=demo()}
+// 저장된 데이터를 읽지 못하면 덮어쓰기 전에 사본을 남기고 알린다
+let broken=false;{let j=null;try{j=localStorage.getItem(KEY);S=j?norm(JSON.parse(j)):demo()}catch(e){S=demo();if(j){broken=true;console.error(e);try{localStorage.setItem(KEY+'-unread',j)}catch(x){}}}}
 let who='all';const SH=()=>S.show?.length?S.show:S.owners,inW=x=>who=='all'?!x.own||SH().includes(x.own):x.own==who,fixW=()=>{const o=SH();if(o.length==1)who=o[0];else if(!o.includes(who))who='all'},I=()=>S.items.filter(inW),T=()=>S.tx.filter(inW),GL=()=>S.goals.filter(inW),B=()=>who=='all'?S.budgets:S.pb[who]??={},SN=()=>{if(who!='all')return S.psn[who]??={};if(!S.owners.length)return S.snaps;const P=SH().filter(o=>S.items.some(x=>x.own==o)),o={};for(const m of Object.keys(S.psn[P[0]]||{}))if(P.every(p=>S.psn[p]?.[m]!=null))o[m]=P.reduce((t,p)=>t+S.psn[p][m],0);return o},as=(o,f)=>{const w=who;who=o;try{return f()}finally{who=w}};
 let prev=null,month=null,lim=30;
 const save=()=>{FL=null;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('브라우저에 저장하지 못했습니다. ‘백업 저장’으로 보관하세요.')}};
@@ -50,7 +53,7 @@ const billOf=t=>t.amt<0&&t.memo.includes('카드')&&!/카드|체크|간편결제
 // S.cards[사람][카드사]: true=쓴 내역이 따로 있어 대금을 뺌, false=지출에 남김, 없음=확인 필요
 const twice=t=>{const c=S.cards[t.own||''];return!!c&&c[billOf(t)]===true};
 // 저축·투자 계좌: S.kinds[사람][계좌]='저축'|'투자'|'일반', banksalad/account-types.json 에도 기록
-const KINDF='account-types.json',KV=['일반','저축','투자'],isCardAcct=a=>/카드|체크|간편결제/.test(a),kindOf=t=>{const v=S.kinds[t.own||'']?.[t.acct];return v&&v!='일반'?v:null},plain=s=>s.replace(/[^0-9A-Za-z가-힣]/g,'');
+const KINDF='account-types.json',isCardAcct=a=>/카드|체크|간편결제/.test(a),kindOf=t=>{const v=S.kinds[t.own||'']?.[t.acct];return v&&v!='일반'?v:null},plain=s=>s.replace(/[^0-9A-Za-z가-힣]/g,'');
 // 거래내역이 없는 계좌(증권사 등)는 이체 이름으로 찾는다. 예: 'OO증권' ← 'OO증권', 'OO'+내 이름
 function orgHit(t,name,strict){if(isCardAcct(t.acct)||billOf(t))return false;const m=plain(t.memo),n=plain(name),s=n.replace(/(금융)?(투자)?증권$/,'');if(n.length>1&&m.includes(n))return true;if(s==n||!s||!m.startsWith(s))return false;const r=m.slice(s.length);return strict?r==plain(t.own):t.amt<0&&t.cat==TR&&/^[가-힣]{2,4}$/.test(r)&&!/카드|생명|화재|손보|전자|병원|물산|페이/.test(r)}
 const strictOf=own=>{const n=plain(own||'');return n.length>1&&S.tx.some(t=>t.own==own&&plain(t.memo).endsWith(n))};
@@ -331,5 +334,5 @@ document.addEventListener('change',e=>{const d=e.target.dataset;if(d.off){const 
 $('skip').onchange=e=>edit(()=>S.skip=e.target.checked);$('per').onchange=e=>{per=e.target.value;monthly();bars()};$('mt').onclick=e=>{const t=e.target.closest('tr[data-m]');if(t)go(t.dataset.m)};
 $('month').onchange=e=>{month=e.target.value;lim=30;draw()};$('q').oninput=txs;
 for(const[k,p]of[['pM','m'],['pR','r'],['pY','y']])$(k).oninput=e=>{if(e.target.value==='')return;let v=num(e.target.value);if(p=='y')v=Math.max(1,Math.min(50,Math.round(v)));if(p=='r')v=Math.max(-20,Math.min(30,v));if(p=='m')v=Math.max(0,v);S.plan[p]=v;save();project()};
-draw();let rw=innerWidth;const ro=new ResizeObserver(()=>{if(rw!=innerWidth){rw=innerWidth;charts()}});ro.observe(document.body);
+draw();if(broken)toast('저장된 데이터를 읽지 못해 예시를 보여 줍니다. 읽지 못한 데이터는 지우지 않고 따로 보관했습니다');let rw=innerWidth;const ro=new ResizeObserver(()=>{if(rw!=innerWidth){rw=innerWidth;charts()}});ro.observe(document.body);
 }
