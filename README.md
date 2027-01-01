@@ -11,16 +11,24 @@ No extra Python packages are needed.
 
 ```powershell
 conda activate py311
-copy config.example.json config.json   # then edit config.json
 python tools/build.py --open
 ```
 
-`config.json` holds personal settings and is never committed:
+## Default exclusions
 
-| Key | Meaning |
-|---|---|
-| `exclude_names` | Assets or loans left out of net worth by default if their name contains one of these |
-| `exclude_mortgage_owners` | People whose mortgage is left out by default |
+The first time a person's file is loaded, the dashboard asks which assets and
+loans to count in net worth. Unchecked items are remembered per person in
+`banksalad/default-exclusions.json`, which is never committed:
+
+```json
+{
+  "Person A": ["Example Bank Credit Line"],
+  "Person B": []
+}
+```
+
+To change the choice later, click **기본 제외 항목** in the accounts section.
+Saving there updates the file; the browser may ask for permission to edit the folder.
 
 ## Folder layout
 
@@ -30,7 +38,6 @@ household-asset-dashboard/
 ├─ docs/                 Images used in the guide
 ├─ src/                  Dashboard source
 ├─ tools/                Python build and file collection scripts
-├─ config.json           Personal settings (not committed)
 └─ 내 자산 대시보드.html   Generated dashboard (not committed)
 ```
 
