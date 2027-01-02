@@ -76,6 +76,13 @@ assets, budgets, goals and net worth history. These files are never committed.
 
 Older record files directly under `banksalad/` are moved automatically.
 
+## Accounts and assets
+
+Each section lists the largest amounts first. Investment products are grouped by
+person and financial company; click a group to see its products. The BankSalad file
+does not say which account holds a product, so several accounts at one company
+appear as one group.
+
 ## Default exclusions
 
 The first time a person's file is loaded, the dashboard asks which assets and
